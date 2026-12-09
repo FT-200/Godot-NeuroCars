@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/core/simulation_manager.gd" id="1_sim"]
-[ext_resource type="Script" path="res://scripts/ui/camera_controller.gd" id="2_cam"]
+[ext_resource type="Script" path="res://scripts/presentation/simulation/simulation_manager.gd" id="1_sim"]
+[ext_resource type="Script" path="res://scripts/presentation/ui/camera_controller.gd" id="2_cam"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 
 [node name="Main" type="Node2D"]

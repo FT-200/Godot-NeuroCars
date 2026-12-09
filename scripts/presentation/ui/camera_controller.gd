@@ -61,11 +61,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	var smooth: float = clampf(delta * 6.5, 0.0, 1.0)
+	var real_delta: float = delta / maxf(Engine.time_scale, 0.001)
+	var smooth: float = clampf(real_delta * 6.5, 0.0, 1.0)
 	var zoom_vec: Vector2 = Vector2(target_zoom, target_zoom)
 	zoom = zoom.lerp(zoom_vec, smooth)
 
 	if mode == Mode.FOLLOW_LEADER and is_instance_valid(follow_target):
-		position = position.lerp(follow_target.global_position, clampf(delta * 8.0, 0.0, 1.0))
+		position = position.lerp(follow_target.global_position, clampf(real_delta * 8.0, 0.0, 1.0))
 	elif mode == Mode.OVERVIEW and not _is_panning:
 		position = position.lerp(overview_center, smooth * 0.65)

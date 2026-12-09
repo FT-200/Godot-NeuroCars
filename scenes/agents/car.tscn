@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/agents/car.gd" id="1_car"]
+[ext_resource type="Script" path="res://scripts/presentation/agents/car.gd" id="1_car"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_car"]
 size = Vector2(40, 20)
@@ -8,6 +8,7 @@ size = Vector2(40, 20)
 [node name="Car" type="CharacterBody2D"]
 collision_layer = 2
 collision_mask = 5
+input_pickable = true
 script = ExtResource("1_car")
 
 [node name="CarModel" type="Node2D" parent="."]

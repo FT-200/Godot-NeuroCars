@@ -2,6 +2,7 @@ class_name Car
 extends CharacterBody2D
 
 signal crashed(car: Car)
+signal lap_finished(car: Car, lap_time: float)
 
 @export var max_speed: float = 360.0
 @export var normal_acceleration: float = 480.0
@@ -17,6 +18,10 @@ var current_speed: float = 120.0
 
 var time_since_checkpoint: float = 0.0
 var segment_fitness: float = 0.0
+var segment_speed_sum: float = 0.0
+var segment_ticks: int = 0
+var crashed_into_wall: bool = false
+var last_crash_pos: Vector2 = Vector2.ZERO
 var show_rays: bool = false
 var is_elite: bool = false
 var is_leader: bool = false
@@ -42,6 +47,8 @@ var best_lap_time: float = 999.0
 
 
 func _ready() -> void:
+	add_to_group("cars")
+	input_pickable = true
 	collision_layer = SimulationConfig.LAYER_CARS
 	collision_mask = SimulationConfig.CAR_COLLISION_MASK
 	for ray: RayCast2D in sensors:
@@ -51,6 +58,15 @@ func _ready() -> void:
 		ray.hit_from_inside = true
 	if brain == null or not brain.is_compatible_with(SimulationConfig.DEFAULT_NETWORK_LAYERS):
 		brain = NeuralNetwork.new(SimulationConfig.DEFAULT_NETWORK_LAYERS)
+
+
+func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			var pip: Node = get_tree().get_first_node_in_group("pip_screen")
+			if pip != null and pip.has_method("watch_car"):
+				pip.watch_car(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -63,7 +79,8 @@ func _physics_process(delta: float) -> void:
 
 	var moved_step: float = velocity.length() * delta
 	total_distance += moved_step
-	var step_fit: float = minf(moved_step * 0.1, 45.0 - segment_fitness)
+	var speed_ratio: float = clampf(current_speed / maxf(max_speed, 1.0), 0.0, 1.0)
+	var step_fit: float = minf(moved_step * 0.1 * (0.35 + speed_ratio * speed_ratio * 1.5), 45.0 - segment_fitness)
 	if step_fit > 0.0:
 		segment_fitness += step_fit
 		fitness += step_fit
@@ -79,6 +96,8 @@ func _physics_process(delta: float) -> void:
 	var raw_throttle: float = outputs[1]
 	var throttle: float = clampf((raw_throttle + 1.0) * 0.5, 0.2, 1.0)
 	var target_speed: float = throttle * max_speed
+	segment_speed_sum += 0.65 if is_recovering_from_pedestrian else speed_ratio
+	segment_ticks += 1
 
 	if is_recovering_from_pedestrian:
 		recovery_timer = maxf(0.0, recovery_timer - delta)
@@ -108,6 +127,8 @@ func _physics_process(delta: float) -> void:
 			fitness = maxf(0.0, fitness - collider.crash_penalty)
 		else:
 			fitness = maxf(0.0, fitness - SimulationConfig.WALL_CRASH_PENALTY)
+		crashed_into_wall = true
+		last_crash_pos = collision.get_position()
 		die()
 		return
 
@@ -168,18 +189,27 @@ func on_graph_checkpoint_reached(cp_id: StringName, reward: float, next_ids: Arr
 	if not expected_checkpoint_ids.is_empty() and not expected_checkpoint_ids.has(cp_id):
 		return false
 
-	var speed_bonus: float = maxf(0.0, 5.0 - time_since_checkpoint) * 24.0
-	fitness += reward + speed_bonus
+	var avg_speed: float = clampf(segment_speed_sum / maxf(float(segment_ticks), 1.0), 0.0, 1.0)
+	var speed_mult: float = 0.35 + (avg_speed * avg_speed) * 2.4
+	fitness += reward * speed_mult
+	segment_speed_sum = 0.0
+	segment_ticks = 0
 	if is_shortcut:
 		shortcuts_taken += 1
 		fitness += SimulationConfig.SHORTCUT_BONUS
 
 	if is_lap_finish and last_checkpoint_id != &"" and last_checkpoint_id != cp_id:
 		laps_completed += 1
-		if current_lap_time < best_lap_time:
-			best_lap_time = current_lap_time
+		var completed_time: float = current_lap_time
+		if completed_time < best_lap_time:
+			best_lap_time = completed_time
 		current_lap_time = 0.0
-		fitness += SimulationConfig.LAP_COMPLETION_BONUS
+		var ref_lap: float = 16.0
+		if track_ref != null and "reference_lap_time" in track_ref:
+			ref_lap = float(track_ref.reference_lap_time)
+		var lap_speed_bonus: float = clampf(2400.0 * (ref_lap / maxf(completed_time, 6.0)), 400.0, 4500.0)
+		fitness += SimulationConfig.LAP_COMPLETION_BONUS + lap_speed_bonus
+		lap_finished.emit(self, completed_time)
 
 	last_checkpoint_id = cp_id
 	expected_checkpoint_ids = next_ids.duplicate()

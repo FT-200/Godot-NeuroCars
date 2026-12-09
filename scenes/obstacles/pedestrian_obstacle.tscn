@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/obstacles/pedestrian_obstacle.gd" id="1_ped"]
+[ext_resource type="Script" path="res://scripts/presentation/obstacles/pedestrian_obstacle.gd" id="1_ped"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ped"]
 radius = 10.5

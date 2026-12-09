@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/track/track_map.gd" id="1_vjyje"]
-[ext_resource type="Script" path="res://scripts/track/checkpoint_node.gd" id="2_bh4lx"]
+[ext_resource type="Script" path="res://scripts/presentation/track/track_map.gd" id="1_vjyje"]
+[ext_resource type="Script" path="res://scripts/presentation/track/checkpoint_node.gd" id="2_bh4lx"]
 [ext_resource type="PackedScene" path="res://scenes/track/dynamic_gate.tscn" id="3_hlsgh"]
-[ext_resource type="Script" path="res://scripts/track/dynamic_track_gate.gd" id="4_ruw8n"]
-[ext_resource type="Script" path="res://scripts/track/obstacle_spawner.gd" id="5_660y4"]
+[ext_resource type="Script" path="res://scripts/presentation/track/dynamic_track_gate.gd" id="4_ruw8n"]
+[ext_resource type="Script" path="res://scripts/presentation/track/obstacle_spawner.gd" id="5_660y4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i4s08"]
 size = Vector2(18, 112)

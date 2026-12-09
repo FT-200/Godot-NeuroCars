@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/track/dynamic_track_gate.gd" id="1_gate"]
+[ext_resource type="Script" path="res://scripts/presentation/track/dynamic_track_gate.gd" id="1_gate"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_barrier"]
 size = Vector2(14, 110)
